@@ -3780,7 +3780,8 @@ function cpAgg(startMs, endMs){
     n++;
     const subtotal = Number(sale.subtotal) || 0;
     const total = Number(sale.total);
-    const f = (subtotal > 0 && isFinite(total)) ? total / subtotal : 1;   // 折扣按比例摊到每个商品
+    const refunded = (sale.refunds || []).reduce((a, r) => a + (Number(r.amount) || 0), 0);
+    const f = (subtotal > 0 && isFinite(total)) ? Math.max(total - refunded, 0) / subtotal : 1;   // 折扣和退款按比例摊到每个商品
     disc += Number(sale.discountAmount) || 0;
     sub += subtotal;
     (sale.items || []).forEach(it => {
